@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>听老板的</title>
+<meta name="description" content="6 到 15 人的桌游。老板和杀手藏在好人里，偷偷对暗号。打开就能玩，不用登录。">
+<meta property="og:title" content="听老板的">
+<meta property="og:description" content="老板和杀手藏在好人里，偷偷对暗号。打开就能玩，不用登录。">
+<meta name="theme-color" content="#6e3d24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%231d2024'/%3E%3Ccircle cx='50' cy='50' r='24' fill='%23fff'/%3E%3Ctext x='50' y='63' text-anchor='middle' font-family='Arial' font-weight='900' font-size='36'%3E8%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+QingKe+HuangYou&display=swap" media="print" onload="this.media='all'">
+<style>
+/* 台球桌：蓝色台呢、胡桃木库边、象牙白、1 号球黄。整页固定一套配色。 */
+:root{color-scheme:dark;--cloth:#0e6a97;--deep:#0a4e72;--pit:#06202e;--wood:#4b2617;--wood2:#6e3d24;--ivory:#fbf6e6;--ink:#10212b;--yellow:#f2b90f;--red:#c3261c;
+--disp:Archivo,"ZCOOL QingKe HuangYou","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;--num:Archivo,"Arial Black",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--cloth);color:var(--ivory);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,ol,ul,figure{margin:0}
+h1,h2{font-family:var(--disp);font-weight:400;line-height:1.1;text-wrap:balance}
+h2{font-size:38px}h3{font-size:17px;font-weight:700}
+p{text-wrap:pretty}
+svg{display:block;overflow:visible}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ivory);outline-offset:3px}
+[hidden]{display:none!important}
+.btn{min-height:50px;padding:10px 20px;border:0;border-radius:10px;background:var(--ivory);color:var(--ink);font-weight:700;font-size:17px;box-shadow:inset 0 -4px 0 #0002}
+.btn:active{box-shadow:inset 0 4px 0 #0002}
+.btn.go{background:var(--yellow)}.btn.kill{background:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.line{background:none;box-shadow:inset 0 0 0 2px #fbf6e680;color:var(--ivory)}
+.wide{width:100%}
+.dim{color:#d5e6ee}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="sh" cx=".36" cy=".3" r=".78"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".48"/></radialGradient>
+<clipPath id="band"><rect x="0" y="23" width="100" height="54"/></clipPath>
+<radialGradient id="lamp"><stop offset="0" stop-color="#2f9fd0"/><stop offset="1" stop-color="#0e6a97"/></radialGradient>
+<linearGradient id="cue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0c98a"/><stop offset="1" stop-color="#a8692f"/></linearGradient>
+<linearGradient id="rail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e3d24"/><stop offset="1" stop-color="#4b2617"/></linearGradient>
+</defs></svg>
+
+<style>
+#home{min-height:100%;display:flex;flex-direction:column}
+#hero{height:clamp(250px,44vh,460px);background:var(--cloth)}
+#hero{overflow:hidden}#hero svg{width:100%;height:100%}
+.intro{width:min(100%,640px);margin:0 auto;padding:18px 20px 28px;display:grid;gap:16px;flex:1;align-content:start}
+.intro h1{font-size:clamp(48px,14vw,68px)}
+#gate{display:grid;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+<section id="home">
+  <div id="hero"></div>
+  <div class="intro">
+    <h1>听老板的</h1>
+    <p>老板和杀手藏在好人里，先偷偷对上暗号，再一起除掉目标。杀手整局只能选错一次，好人要把老板揪出来。</p>
+    <div id="gate"></div>
+    <div class="row"><button class="ib" data-a="rules">看规则</button></div>
+  </div>
+</section>
+
+<style>
+#app{min-height:100%;display:flex;flex-direction:column}
+.rail{background:linear-gradient(var(--wood2),var(--wood));position:sticky;z-index:5}
+#top{top:0;box-shadow:0 5px 0 var(--deep);padding:8px 14px;display:flex;align-items:center;gap:12px;min-height:60px}
+#foot{bottom:0;box-shadow:0 -5px 0 var(--deep);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+#foot>div{width:min(100%,560px);margin:auto;display:grid;gap:10px}
+#foot .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#foot p{font-size:15px;text-align:center}
+#top b{font-size:17px;flex:1}
+.ib{min-width:44px;min-height:44px;border:0;background:#0003;border-radius:10px;padding:0 12px;font-size:15px}
+.dia{display:flex;gap:9px;padding-inline:4px}
+.dia i{width:13px;height:13px;transform:rotate(45deg);background:#0005;box-shadow:inset 0 0 0 1.5px #fbf6e699}
+.dia .now{background:var(--yellow);box-shadow:none}.dia .hit{background:#ff6a5c;box-shadow:none}.dia .miss{background:var(--ivory);box-shadow:none}
+#main{flex:1;width:min(100%,600px);margin:0 auto;padding:22px 16px 28px;display:grid;gap:18px;align-content:start}
+#main.mid{align-content:center;justify-items:center;text-align:center}
+.balls{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:16px 4px;padding:0;list-style:none}
+.p{width:78px;border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;font-size:14px;line-height:1.25}
+.p .o{width:62px;height:62px;border-radius:50%;position:relative}
+.p .o::before{content:"";position:absolute;inset:6px -5px -5px 6px;border-radius:50%;background:#06202e66;filter:none}
+.p .o svg{position:relative;width:62px;height:62px}
+.few .p{width:106px;font-size:15px}.few .p .o,.few .p .o svg{width:84px;height:84px}
+.seats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 2px}.seats .p{width:100%}.seats .p .o,.seats .p .o svg{width:54px;height:54px}.free .o{opacity:.38}.free .o::before{display:none}.free .nm{color:#d5e6ee}
+.p .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p em{font-style:normal;font-size:13px;line-height:1;padding:3px 6px;border-radius:5px;background:var(--deep);color:var(--ivory)}
+.p em.c{background:var(--ivory);color:var(--ink)}.p em.me{background:var(--yellow);color:var(--ink)}
+.p:disabled{cursor:default}.p.off .o{opacity:.5}
+.p.dead .o{background:var(--pit);border-radius:50%;opacity:1}.p.dead .o::before{display:none}.p.dead .o svg{transform:scale(.68);filter:grayscale(.75) brightness(.7)}
+.p.sel .o{outline:4px solid var(--yellow);outline-offset:4px}
+.p.sel .nm{font-weight:700}
+.big{width:min(46vw,190px);height:min(46vw,190px)}
+.card{width:min(100%,380px);background:var(--ivory);color:var(--ink);border-radius:18px;padding:34px 22px 22px;display:grid;justify-items:center;gap:12px;text-align:center;box-shadow:8px 10px 0 #06202e66}
+.card h2{font-size:46px}
+.tgt{display:flex;align-items:center;justify-content:center;gap:12px;background:#e9dfc2;border-radius:12px;padding:10px 16px;width:100%;font-weight:700}
+.tgt svg{width:52px;height:52px}
+.sig{margin:0;width:100%;background:#e9dfc2;border-radius:12px;padding:12px}.sig dt{font-size:15px}.sig dd{margin:0;font-weight:700;font-size:24px;line-height:1.35}
+.who{margin:0;background:var(--deep);border-radius:12px;padding:10px 16px;font-size:15px;display:grid;gap:4px}.who div{display:flex;gap:12px}.who dt{font-weight:700}.who dd{margin:0}
+.say{list-style:none;padding:0;margin:0;display:grid;gap:10px}.say li{display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.45}.say svg{width:36px;height:36px;flex:none}
+.trial{display:grid;gap:10px}.trial .seg button{background:var(--cloth)}.trial .seg button[aria-pressed=true]{background:var(--ivory)}.trial .ib{background:var(--cloth)}.ib:disabled{opacity:.45}summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:700}details h3{margin:10px 0 6px}
+.top{width:min(100%,380px);display:grid;gap:8px;justify-items:center;text-align:center}.top div{display:flex;gap:8px}.top svg{width:46px;height:46px}.top b{font-size:18px}
+.tm{display:flex;align-items:center;justify-content:center;gap:12px}
+.tm output{font:800 44px/1 var(--num);font-variant-numeric:tabular-nums;min-width:3.1ch;text-align:center}
+.tm output.late{color:#ffd2cc}
+.head{display:grid;gap:6px;text-align:center}
+label.f{display:grid;gap:6px;font-weight:700}
+input[type=text],select{width:100%;min-height:48px;padding:8px 12px;border:0;border-radius:10px;background:var(--ivory);color:var(--ink);font-size:17px;font-weight:400}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{min-height:46px;border:0;border-radius:9px;background:var(--deep)}.seg button[aria-pressed=true]{background:var(--ivory);color:var(--ink);font-weight:700}
+.note{background:var(--deep);border-radius:12px;padding:12px 16px;font-size:15px}
+.code{font:800 64px/1 var(--num);text-align:center}
+#lost{position:sticky;top:60px;z-index:4;background:var(--yellow);color:var(--ink);text-align:center;font-weight:700;font-size:15px;padding:6px 16px}
+.inv{background:var(--ivory);color:var(--ink);border-radius:14px;padding:16px;display:flex;gap:16px;align-items:center}
+.inv .qr{width:132px;flex:none}.inv .qr svg{width:100%}.inv>div:last-child{display:grid;gap:10px;flex:1}.inv .btn{background:var(--yellow);padding-inline:10px}
+.inv a{color:var(--ink);font-weight:700;overflow-wrap:anywhere}
+.codeIn{display:grid;grid-template-columns:1fr auto;gap:10px}
+.x{position:absolute;top:-6px;right:0;width:32px;height:32px;border:0;border-radius:50%;background:var(--ink);font-size:18px;line-height:1}
+/* 击球结果 */
+.shot{width:100%;max-width:460px}.shot svg{width:100%}
+.shot g[class]{transform-box:view-box}
+.sc{transform:translate(96px,40px);animation:sc .75s cubic-bezier(.5,0,.8,.6) both}
+@keyframes sc{from{transform:translate(-70px,40px)}}
+.so{animation:.7s .72s cubic-bezier(.2,.7,.3,1) both}
+.so.hit{transform:translate(321px,59px) scale(.62);animation-name:sh}@keyframes sh{0%{transform:translate(172px,40px) scale(1)}80%{transform:translate(276px,40px) scale(1)}}
+.so.miss{transform:translate(192px,40px);animation-name:sm}@keyframes sm{0%{transform:translate(172px,40px)}45%{transform:translate(206px,40px)}}
+.so.boss{transform:translate(180px,40px);animation-name:sb}@keyframes sb{from{transform:translate(172px,40px)}}
+.after{animation:af .3s 1.35s both}@keyframes af{from{opacity:0}}
+.hat{animation:ht .35s 1.3s cubic-bezier(.3,1.6,.6,1) both}@keyframes ht{from{transform:translateY(-70px);opacity:0}}
+/* 复盘 */
+.rec{display:grid;gap:10px;list-style:none;padding:0}
+.rec li{background:var(--deep);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.duo{display:flex;flex-wrap:wrap;gap:8px 20px}.duo span{display:flex;align-items:center;gap:8px}.duo svg,.votes svg{width:34px;height:34px;flex:none}
+.votes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.votes span{display:flex;align-items:center;gap:8px}.votes small{font-size:13px}.pair figcaption{line-height:1.4}
+.pair{display:flex;justify-content:center;gap:28px;padding-top:14px}.pair figure{display:grid;justify-items:center;gap:8px}.pair svg{width:112px;height:112px}
+dialog{border:0;border-radius:18px;padding:22px;width:min(92vw,520px);max-height:86vh;background:var(--ivory);color:var(--ink)}
+dialog::backdrop{background:#06202ecc}
+dialog h2{font-size:32px;margin-bottom:12px}dialog h3{margin:14px 0 4px}dialog ol,dialog ul{padding-inline-start:1.3em}dialog li{margin-block:4px}
+dialog .row{margin-top:18px;justify-content:flex-end}dialog .btn.alt{background:#e4d9ba}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--ivory);padding:10px 18px;border-radius:10px;z-index:9;width:max-content;max-width:90vw}
+</style>
+<section id="app" hidden>
+  <header id="top" class="rail"></header>
+  <p id="lost" role="status" hidden>连接断了，正在重连…</p>
+  <main id="main"></main>
+  <footer id="foot" class="rail"></footer>
+</section>
+
+<dialog id="rules" aria-labelledby="rh">
+  <h2 id="rh">规则</h2>
+  <p>6 到 15 人，号码在等人时自己选，1 到 15 号都可以。一名老板、一名杀手，其他都是好人。所有身份保密，由系统当上帝。</p>
+  <h3>对暗号</h3>
+  <p>上帝给老板和杀手同一个动作。两人在讨论时做出来，看到有人做一样的动作，就知道他是同伙。好人不知道动作是什么，可以观察谁和谁动作一样，也可以乱做来捣乱。</p>
+  <h3>每个回合</h3>
+  <p>6 人玩 2 个回合，7 到 9 人 3 个，10 到 12 人 4 个，13 到 15 人 5 个。</p>
+  <ol>
+    <li>老板知道一个目标号码。第一个由上帝给，一定不是杀手；之后的由老板自己选。</li>
+    <li>活着的人自由讨论，想说就说，不用按顺序，也可以不说。老板趁机暗示杀手目标是几号。</li>
+    <li>聊够了，所有活着的人同时选一个号码：
+      <ul><li>杀手选要杀的人。</li><li>老板选下一回合的目标，不能选自己，也不能重复。误选了杀手，好人立刻获胜。</li><li>好人投自己怀疑的老板。</li></ul></li>
+    <li>杀手选的结果：
+      <ul><li>选到老板，好人立刻获胜。</li><li>选到目标，那个人死亡，进入下一回合。</li><li>都不是，没人死，这回合大家重新选一次，老板的下一个目标也重选。</li><li>整局只能选错一次。第二次选错，好人获胜。</li></ul></li>
+  </ol>
+  <p>讨论时间到了会响铃并语音提醒。默认只有房主的手机出声，其他人可以点倒计时旁边的“声音”打开。</p>
+  <h3>最后投票</h3>
+  <p>所有回合结束后，活着的人投票，只算好人的票。老板和杀手也要投，但不算票。老板得票单独最高，好人获胜；投中杀手、投错好人或平票，都算老板和杀手赢。</p>
+  <h3>好人每回合的投票</h3>
+  <p>大家同时点手机，就看不出谁是杀手、谁是老板。好人在回合中的票不影响当回合的结果。每次选完后会公布得票最多的人和票数，只算好人的票，但不说他是不是老板。只有最后投票才决定胜负，谁猜对了在结束后公开。</p>
+  <div class="row"><button class="btn go" data-a="closeRules">知道了</button></div>
+</dialog>
+<dialog id="ask"><p id="askT" style="font-size:18px"></p><div class="row"><button class="btn alt" data-a="askNo">取消</button><button class="btn kill" data-a="askYes" id="askY">确定</button></div></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module">
+import{MIN,MAX,VER,roundsFor,naming,misses,actors,cands,stepOf}from"/engine.js";
+import qrcode from"/qrcode.js";
+
+/* ───────── 小工具 ───────── */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+/* ───────── 角色造型：每个玩家是一颗带表情的台球 ───────── */
+const COL=['','#f2b90f','#1f55bd','#d3291f','#6a3aa6','#ea7318','#157f49','#86202f','#1d2024'];
+function ballG(n,role='x',look=[0,0],hat=''){
+  const k=role==='killer',c=COL[(n-1)%8+1],[lx,ly]=look;
+  let s=k||n>8?`<circle cx="50" cy="50" r="42" fill="#fbf6e6"/>`:`<circle cx="50" cy="50" r="42" fill="${c}"/>`;
+  if(!k&&n>8)s+=`<circle cx="50" cy="50" r="42" fill="${c}" clip-path="url(#band)"/>`;
+  s+=`<circle cx="50" cy="50" r="42" fill="url(#sh)"/><circle cx="50" cy="62" r="14.5" fill="#fffdf4"${k?' stroke="#10212b" stroke-width="2.5"':''}/>
+  <text x="50" y="${n>9?68:68.6}" text-anchor="middle" font-family="Archivo,Arial Black,Arial" font-weight="800" font-size="${n>9?16.5:19}" fill="#10212b">${n}</text>`;
+  if(k)s+=`<path d="M10 33Q30 22 50 30Q70 22 90 33Q88 50 70 46Q58 44 50 38Q42 44 30 46Q12 50 10 33Z" fill="#10212b"/><path d="M24 34l17 4q-9 5-17-4zM76 34l-17 4q9 5 17-4z" fill="#fff"/>`;
+  else if(role==='dead')s+=`<path d="M30 28l12 12m0-12l-12 12M58 28l12 12m0-12l-12 12" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
+  else if(role==='boss')s+=`<path d="M22 31h24v7q0 8-11 8t-13-8zM54 31h24v7q0 8-11 8t-13-8zM44 31h12v4h-12z" fill="#0b0d10" stroke="#fbf6e6" stroke-width="1.6"/><path d="M27 34l6 0-4 6zM59 34l6 0-4 6z" fill="#fff" opacity=".75"/>
+  <g class="${hat}"><path d="M27 13Q28-13 42-11Q50-6 58-11Q72-13 73 13Z" fill="#7a4a26"/><path d="M27 13L28.500 4H71.500L73 13Z" fill="#fbf6e6"/><path d="M4 17Q26 8 50 12Q74 8 96 17Q76 26 50 23Q24 26 4 17Z" fill="#5d3519"/></g>`;
+  else s+=`<ellipse cx="36" cy="33" rx="8.500" ry="9.500" fill="#fff"/><ellipse cx="64" cy="33" rx="8.500" ry="9.500" fill="#fff"/><circle cx="${36+lx}" cy="${34+ly}" r="4.300" fill="#10212b"/><circle cx="${64+lx}" cy="${34+ly}" r="4.300" fill="#10212b"/>`;
+  return s+`<ellipse cx="27" cy="22" rx="7" ry="4" transform="rotate(-42 27 22)" fill="#fff" opacity=".8"/>`;
+}
+const ball=(n,role,cls='')=>`<svg class="${cls}" viewBox="6 6 88 88" aria-hidden="true">${ballG(n,role)}</svg>`;
+
+/* 首页插画：杀手（蒙面的白球）瞄准，老板（戴帽子的 8 号）混在好人里 */
+{
+  const at=(x,y,s,g)=>`<ellipse cx="${x+14*s}" cy="${y+16*s}" rx="${42*s}" ry="${40*s}" fill="#06202e" opacity=".4"/><g transform="translate(${x-50*s} ${y-50*s}) scale(${s})">${g}</g>`;
+  const L=[-3,2.500];
+  const dia=[-820,-720,-620,-520,-420,-320,-220,-120,-20,80,180,280,440,540,640,740,840,940,1040,1140,1240,1340,1440].map(x=>`<path d="M${x} 44l7 9-7 9-7-9z" fill="#f4ead0"/>`).join('');
+  $('hero').innerHTML=`<svg viewBox="130 0 472 400" preserveAspectRatio="xMidYMin meet" role="img" aria-label="蓝色台球桌上，戴眼罩的白球瞄准一堆号码球，其中一颗戴着老板的帽子">
+  <ellipse cx="366" cy="235" rx="330" ry="165" fill="url(#lamp)"/>
+  <rect x="-1400" width="3500" height="76" fill="url(#rail)"/><rect x="-1400" y="76" width="3500" height="14" fill="#0a4e72"/><rect x="-1400" y="90" width="3500" height="7" fill="#06202e" opacity=".3"/>${dia}
+  <path d="M322 97Q326 48 360 48T398 97Z" fill="#06202e"/><path d="M322 97Q326 48 360 48T398 97" fill="none" stroke="#c9a15a" stroke-width="5"/>
+  <path d="M312 254L426 206" stroke="#fbf6e6" stroke-width="3" stroke-dasharray="3 11" stroke-linecap="round" opacity=".9"/>
+  ${at(520,150,.76,ballG(6,'x',L))}${at(458,146,.76,ballG(3,'x',L))}${at(556,206,.76,ballG(10,'x',L))}${at(490,203,.86,ballG(8,'boss'))}${at(522,264,.76,ballG(1,'x',L))}${at(452,262,.76,ballG(5,'x',L))}
+  <g transform="rotate(157 262 276)"><rect x="318" y="277" width="620" height="14" rx="4" fill="#06202e" opacity=".35" transform="translate(0 -16)"/><path d="M314 271.500L960 262V290L314 280.500Z" fill="url(#cue)"/><rect x="306" y="271.500" width="10" height="9" fill="#fbf6e6"/><rect x="302" y="271.500" width="5" height="9" rx="2" fill="#2f9fd0"/></g>
+  ${at(262,276,.98,ballG('?','killer'))}
+  <g transform="translate(196 14)"><path d="M0 8l26-6 14 7-26 7z" fill="#5fc0e8"/><path d="M0 8l14 8v22L0 29z" fill="#1c7dab"/><path d="M14 16l26-7v21l-26 8z" fill="#2f9fd0"/><ellipse cx="20" cy="9" rx="8" ry="3" fill="#1c7dab"/></g>
+  </svg>`;
+}
+
+/* ───────── 界面状态 ───────── */
+const S={scr:'home',sel:0,open:false,peek:false,sent:'',seen:-1,step:'',want:''};
+const nm=(V,s)=>`${s}号 ${esc(V.names[s])}`;
+let last={};
+function paint(top,main,foot,mid,key){
+  $('home').hidden=true;$('app').hidden=false;
+  const f=document.activeElement,fk=f?.dataset?.a?`[data-a="${f.dataset.a}"]${f.dataset.v?`[data-v="${f.dataset.v}"]`:''}`:'';
+  if(top!==last.top)$('top').innerHTML=top;
+  if(main!==last.main)$('main').innerHTML=main;
+  if(foot!==last.foot)$('foot').innerHTML=`<div>${foot}</div>`;
+  $('foot').hidden=!foot;$('main').classList.toggle('mid',!!mid);
+  if(key!==last.key)scrollTo(0,0);
+  else if(fk&&!document.activeElement?.dataset?.a)document.querySelector(fk)?.focus({preventScroll:true});
+  last={top,main,foot,key};tick();
+}
+const bar=(t,x='')=>`<b>${t}</b>${x}<button class="ib" data-a="rules">规则</button><button class="ib" data-a="leave">退出</button>`;
+function gameBar(V){
+  if(V.phase==='deal')return bar('看身份');
+  if(V.phase==='end')return bar('本局结束');
+  const d=Array.from({length:V.rounds},(_,i)=>`<i class="${V.log.some(l=>l.r===i+1&&l.out==='hit')?'hit':V.phase!=='vote'&&i+1===V.round?'now':''}"></i>`).join('');
+  return bar(V.phase==='vote'?'最后投票':`第 ${V.round} / ${V.rounds} 回合`,`<span class="dia" aria-hidden="true">${d}</span>`);
+}
+function board(V,{ok=[],me=0,off=[]}={}){
+  const good=V.log.filter(l=>l.out==='miss').map(l=>l.pick);
+  return`<div class="balls${V.seats.length<7?' few':''}">${V.seats.map(s=>{
+    const dead=!V.alive.includes(s),on=ok.includes(s);
+    const tag=dead?'<em>死亡</em>':s===me?'<em class="me">你</em>':off.includes(s)?'<em>掉线</em>':good.includes(s)?'<em class="c">好人</em>':'';
+    return`<button class="p${dead?' dead':''}${S.sel===s&&on?' sel':''}${ok.length&&!on&&!dead?' off':''}" data-a="sel" data-v="${s}"${on?` aria-pressed="${S.sel===s}"`:' disabled'} aria-label="${nm(V,s)}${dead?'，已死亡':good.includes(s)?'，好人':''}"><span class="o">${ball(s,dead?'dead':'x')}</span><span class="nm">${esc(V.names[s])}</span>${tag}</button>`}).join('')}</div>`;
+}
+const ROLE={
+  good:['好人','有两个人在偷偷对暗号。留意大家的小动作和说的话，找出老板，也可以乱做动作、乱报号码来捣乱。'],
+  boss:['老板','做暗号动作，找出也在做的人，他就是杀手。再暗示他杀你的目标，别让好人听出来，也别让他误杀你。'],
+  killer:['杀手','做暗号动作，找出也在做的人，他就是老板。再听他暗示该杀几号。整局只能选错一次，千万别杀到老板。']};
+function roleCard(V,s,c){
+  return`<div class="card">${ball(s,c.role,'big')}<h2>${ROLE[c.role][0]}</h2><p>${ROLE[c.role][1]}</p>
+  ${c.sign?`<dl class="sig"><dt>${c.role==='boss'?'你和杀手':'你和老板'}的暗号动作</dt><dd>${esc(c.sign)}</dd></dl>`:''}
+  ${c.target&&(V.phase==='talk'||V.phase==='deal')?`<div class="tgt">${ball(c.target,'x')}<span>第 ${V.round} 回合的目标：${nm(V,c.target)}</span></div>`:''}</div>`;
+}
+const timerBox=V=>`<div class="tm"><output id="tm" aria-label="剩余时间"></output>${V.secs?`<button class="ib" data-a="sound" aria-pressed="${soundOn()}">声音：${soundOn()?'开':'关'}</button>`:''}</div>`;
+// 所有手机显示同样的说明，旁边的人瞄一眼也看不出身份
+const who=(...a)=>`<dl class="who"><div>聊够了，每人选一个号码：</div>${a.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+const topText=(V,l)=>l?.top?.s.length?`${l.top.s.map(s=>nm(V,s)).join('、')}，${l.top.s.length>1?'各 ':''}${l.top.n} 票`:'';
+function shotScene(V,l,end){
+  const h={hit:[`${nm(V,l.pick)} 死亡`,'他是老板的目标。'],
+    miss:[`${nm(V,l.pick)} 没有死`,misses(V)>1?'杀手第二次选错，好人获胜。':end?'杀手选了他，但他不是目标，所以他是好人。':'杀手选了他，但他不是目标，所以他是好人。杀手可以再选一次，再选错好人就赢。'],
+    boss:[`${nm(V,l.pick)} 就是老板`,'杀手杀到了老板，好人获胜。']}[l.out];
+  return`<div class="shot"><svg viewBox="0 0 400 180" aria-hidden="true"><path d="M0 0H400V14H0ZM0 166H400V180H0Z" fill="#0a4e72"/><circle cx="352" cy="90" r="42" fill="#06202e"/><circle cx="352" cy="90" r="42" fill="none" stroke="#c9a15a" stroke-width="5"/>
+  <g class="sc">${ballG('?','killer')}</g><g class="so ${l.out}">${ballG(l.pick,l.out==='boss'?'boss':l.out==='hit'?'dead':'x',[-3,0],'hat')}</g></svg></div>
+  <div class="head after"><h2>${h[0]}</h2><p>${h[1]}</p></div>${topText(V,l)?`<div class="note after top"><p>好人这次投得最多的是</p><div>${l.top.s.slice(0,5).map(s=>ball(s,'x')).join('')}</div><b>${topText(V,l)}</b></div>`:''}`;
+}
+function endScreen(V){
+  const right=(m,x)=>{const a=Object.keys(m||{}).filter(k=>m[k]===x).map(k=>k+'号');return a.length?a.join('、'):'没有人'};
+  const face=s=>ball(s,s===V.boss?'boss':s===V.killer?'killer':'x'),vs=Object.keys(V.votes);
+  return`<div class="head"><h2>${V.win==='good'?'好人获胜':'老板和杀手获胜'}</h2><p>${esc(V.why)}</p><p>暗号动作：${esc(V.sig)}</p></div>
+  <div class="pair"><figure>${face(V.boss)}<figcaption>老板 ${nm(V,V.boss)}</figcaption></figure><figure>${face(V.killer)}<figcaption>杀手 ${nm(V,V.killer)}</figcaption></figure></div>
+  <ol class="rec">${V.log.map(l=>`<li><h3>第 ${l.r} 回合：${{hit:'杀中目标',miss:'选错了',boss:'杀到老板'}[l.out]}</h3><div class="duo"><span>老板的目标 ${face(l.target)}</span><span>杀手选了 ${face(l.pick)}</span></div>
+  <p class="dim">${topText(V,l)?`得票最多：${topText(V,l)}<br>`:''}讨论后猜中老板的好人：${right(l.sus,V.boss)}</p></li>`).join('')}
+  ${V.slip?`<li><h3>第 ${V.round} 回合：老板选错了下一个目标</h3><div class="duo"><span>老板指定了 ${face(V.killer)}</span></div></li>`:''}
+  ${vs.length?`<li><h3>投票</h3><div class="votes">${vs.map(k=>`<span>${face(+k)} 投 ${V.votes[k]?face(V.votes[k]):'弃权'}${+k===V.killer||+k===V.boss?'<small>不算</small>':''}</span>`).join('')}</div></li>`:''}</ol>`;
+}
+/* 计时器只提醒，不强制。时间到时响铃并念一句话 */
+const SAY={talk:'时间到。大家思考一下，谁是老板？请投票。',vote:'时间到。最后一次投票，大家思考一下，谁是老板？请投票。'};
+let ticking=''; // 正在倒数的那一步；只有亲眼看到它从有到无才出声，刷新页面不会补响
+function tick(){
+  const o=$('tm'),V=N.st?.v;if(!V)return;
+  if(!V.secs){if(o){o.textContent='不限时';o.style.fontFamily='var(--disp)'}return}
+  const left=Math.max(0,Math.ceil(Math.min(V.secs,(V.at+V.secs*1000-Date.now()-N.skew)/1000))),k=V.g+stepOf(V);
+  if(SAY[V.phase]){if(left)ticking=k;else if(ticking===k){ticking='';if(soundOn())ring(SAY[V.phase])}}
+  if(!o)return;
+  o.textContent=left?`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:'时间到';
+  o.classList.toggle('late',!left);o.style.fontFamily=left?'':'var(--disp)';
+}
+/* 声音：默认只有房主的手机响，避免一屋子手机一起喊。每台手机可以自己开关 */
+let snd=store.get('boss-sound'),ac=null,spoke=false; // snd: null = 没设置过
+const soundOn=()=>snd??!!N.st?.host;
+// 手机浏览器要求先有一次点击才允许出声，所以每次点击都顺手解锁
+function unlock(){
+  if(!soundOn())return;
+  try{ac||=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch{}
+  if(!spoke&&window.speechSynthesis)try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);spoke=true}catch{}
+}
+function bell(){
+  if(!ac)return;
+  [[0,880],[.22,1175],[.44,1568]].forEach(([t,f])=>{const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;
+    o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.35,a+.02);g.gain.exponentialRampToValueAtTime(.001,a+.6);
+    o.connect(g).connect(ac.destination);o.start(a);o.stop(a+.65)});
+}
+function speak(text){
+  if(!window.speechSynthesis)return;
+  const u=new SpeechSynthesisUtterance(text),v=speechSynthesis.getVoices().filter(x=>/^(zh|cmn)/i.test(x.lang));
+  u.lang='zh-CN';u.voice=v.find(x=>/CN|Hans/i.test(x.lang))||v[0]||null;u.rate=.95;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function ring(text){try{bell()}catch{}setTimeout(()=>{try{speak(text)}catch{}},900)}
+setInterval(tick,250);
+
+/* ───────── 连接：断线自动重连，座位跟着浏览器里的密钥走 ───────── */
+const N={ws:null,st:null,code:'',tries:0,tm:0,heard:0,skew:0,on:false};
+let key=store.get('boss-key');
+if(!/^[0-9a-f]{32}$/.test(key||'')){key=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');store.set('boss-key',key)}
+let nick=store.get('boss-nick')||'';
+const isOpen=()=>N.ws?.readyState===1;
+function dial(){
+  clearTimeout(N.tm);if(!N.on)return;
+  const old=N.ws;N.ws=null;try{old?.close()}catch{}
+  const ws=N.ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws/${N.code}`);
+  N.heard=Date.now();
+  ws.onopen=()=>{S.sent='';ws.send(JSON.stringify({t:'join',key,name:nick}))};
+  ws.onmessage=e=>{
+    if(N.ws!==ws)return;N.heard=Date.now();if(e.data==='pong')return;
+    const m=JSON.parse(e.data);
+    if(m.t==='s'&&m.ver!==VER&&sessionStorage.getItem('v')!==String(m.ver)){sessionStorage.setItem('v',m.ver);return location.reload()} // 网站更新了
+    if(m.t==='s'){N.tries=0;$('lost').hidden=true;got(m)}
+    else if(m.t==='err')toast(m.m);
+    else if(m.t==='bye'){hangUp();store.set('boss-room',null);if(m.m)toast(m.m);goHome()}
+  };
+  ws.onclose=()=>{if(N.ws!==ws)return;N.ws=null;if(N.on){if(N.st)$('lost').hidden=false;N.tm=setTimeout(dial,Math.min(8000,500*1.7**N.tries++))}};
+}
+function hangUp(){N.on=false;clearTimeout(N.tm);const w=N.ws;N.ws=null;try{w?.close()}catch{}N.st=null;$('lost').hidden=true}
+setInterval(()=>{if(!N.on||!isOpen())return;if(Date.now()-N.heard>45e3)return dial();N.ws.send('ping')},15e3);
+// 手机锁屏再打开时，旧连接常常已经断了
+const wake=()=>{if(document.hidden||!N.on)return;keepAwake();if(!isOpen())return N.ws?.readyState===0||dial();const t=Date.now();N.ws.send('ping');setTimeout(()=>{if(N.on&&N.heard<t)dial()},3500)};
+document.addEventListener('visibilitychange',wake);addEventListener('online',wake);addEventListener('pageshow',wake);
+async function keepAwake(){try{await navigator.wakeLock?.request('screen')}catch{}}
+const tell=m=>{if(isOpen())N.ws.send(JSON.stringify(m));else{S.sent='';toast('还没连上，稍等一下再点')}};
+const step=()=>{const V=N.st.v;return{g:V.g,s:stepOf(V)}};
+function enter(code){
+  hangUp();Object.assign(N,{code,on:true,tries:0});Object.assign(S,{scr:'room',sel:0,open:false,peek:false,sent:'',seen:-1,step:''});
+  history.replaceState(null,'','/'+code);store.set('boss-room',{code,at:Date.now()});keepAwake();dial();render();
+}
+function got(st){
+  N.st=st;N.skew=st.now-Date.now();
+  const V=st.v,k=V?V.g+stepOf(V):'';
+  if(!V)S.seen=0;else if(S.seen<0)S.seen=V.phase==='end'?V.log.length:V.log.length; // 重进房间不重播
+  if(V&&V.log.length<S.seen)S.seen=0;
+  if(k!==S.step)Object.assign(S,{step:k,sel:0,open:false,peek:false,sent:''});
+  render();
+}
+
+/* ───────── 房间画面 ───────── */
+let qr={};
+function qrSvg(url){
+  if(qr.url!==url){const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
+    qr={url,svg:`<svg viewBox="-2 -2 ${n+4} ${n+4}" role="img" aria-label="房间二维码" shape-rendering="crispEdges"><path fill="#fff" d="M-2-2h${n+4}v${n+4}h-${n+4}z"/><path fill="#10212b" d="${d}"/></svg>`}}
+  return qr.svg;
+}
+const link=()=>`${location.origin}/${N.code}`;
+function lobbyScreen(st){
+  const n=st.lobby.length,bots=st.lobby.filter(p=>p.bot).length,solo=st.host&&n-bots===1,secs=[[60,'1 分钟'],[120,'2 分钟'],[180,'3 分钟'],[0,'不限时']];
+  paint(bar('等人加入'),`<div class="head"><p>房间号</p><p class="code">${st.code}</p></div>
+  <div class="inv"><div class="qr">${qrSvg(link())}</div><div><p>扫码或打开链接就能加入，不用登录。</p><a href="${link()}">${esc(location.host)}/${st.code}</a><button class="btn" data-a="share">${navigator.share?'分享链接':'复制链接'}</button></div></div>
+  <h3>已加入 ${n} 人${bots?`，其中 ${bots} 个机器人`:''}</h3>
+  <p class="dim">你是 ${st.lobby.find(p=>p.me)?.no}号。点一个空号码就能换，开始后不能再改。</p>
+  <div class="balls seats">${Array.from({length:MAX},(_,i)=>{const no=i+1,p=st.lobby.find(x=>x.no===no);
+    return p?`<div class="p"><span class="o">${ball(no,'x')}</span><span class="nm">${esc(p.name)}</span>${p.me?'<em class="me">你</em>':!p.on?'<em>掉线</em>':p.host?'<em>房主</em>':''}${st.host&&!p.me?`<button class="x" data-a="kick" data-v="${no}" aria-label="移出 ${esc(p.name)}">×</button>`:''}</div>`
+    :`<button class="p free" data-a="no" data-v="${no}" aria-label="换成 ${no}号"><span class="o">${ball(no,'x')}</span><span class="nm">空</span></button>`}).join('')}</div>
+  ${st.host?`<h3>每回合讨论时间</h3><div class="seg">${secs.map(([v,t])=>`<button data-a="secs" data-v="${v}" aria-pressed="${st.secs===v}">${t}</button>`).join('')}</div>`:''}
+  <p class="note">${n<MIN?`至少 ${MIN} 人才能开始。人越多，回合越多。`:`${n} 人局玩 ${roundsFor(n)} 个回合，再投票。`}</p>
+  ${st.host?`<div class="note trial"><h3>用机器人试玩</h3><p>人不够时可以补机器人。它们会做动作、报号码，也会选人和投票，但听不见你说话。</p>
+  ${solo?`<p>只有你一个真人时，可以指定自己的身份：</p><div class="seg">${[['','随机'],['good','好人'],['boss','老板'],['killer','杀手']].map(([v,t])=>`<button data-a="want" data-v="${v}" aria-pressed="${S.want===v}">${t}</button>`).join('')}</div>`:''}
+  <div class="row"><button class="ib" data-a="bot"${n>=MAX?' disabled':''}>加一个机器人</button>${bots?'<button class="ib" data-a="nobots">去掉所有机器人</button>':''}</div></div>`:''}`,
+  st.host?`<button class="btn go" data-a="start"${n<MIN?' disabled':''}>${n<MIN?`还差 ${MIN-n} 人`:`${n} 人开始`}</button>${n<MIN?`<button class="ib" data-a="fill">补 ${MIN-n} 个机器人，马上试玩</button>`:''}`:`<p>等房主 ${esc(st.lobby.find(p=>p.host)?.name)} 开始，至少 ${MIN} 人</p>`,false,'lobby');
+}
+function roomScreen(){
+  const st=N.st;
+  if(!st)return paint(bar('进入房间'),`<div class="head"><p>正在进入房间 ${esc(N.code)}…</p></div>`,'',true,'wait');
+  if(!st.v)return lobbyScreen(st);
+  const V=st.v,me=st.seat,c=st.card,off=st.off,top=gameBar(V),k=V.g+stepOf(V)+S.seen+S.open;
+  if(S.seen<V.log.length)return paint(top,shotScene(V,V.log[S.seen],V.phase==='end'&&S.seen===V.log.length-1),`<button class="btn go" data-a="seen">${V.phase==='end'&&S.seen===V.log.length-1?'看结果':'继续'}</button>`,true,'shot'+V.g+'.'+S.seen);
+  if(V.phase==='end')return paint(top,endScreen(V),st.host?'<button class="btn go" data-a="lobby">再来一局</button>':'<p>等房主再开一局</p>',false,k);
+  const need=actors(V),left=need.length-V.done.length,sent=S.sent===S.step||V.done.includes(me);
+  const skip=st.host&&left?`<button class="ib" data-a="skip">跳过没选的 ${left} 人</button>`:'';
+  const waitP=`<p>${sent?'选好了，':''}还在等 ${left} 人</p>`;
+  if(V.phase==='deal'){
+    if(!me)return paint(top,`<div class="head"><h2>这一局已经开始</h2><p>你先旁观，下一局会自动加入。</p></div>${board(V,{off})}`,waitP+skip,false,k);
+    if(sent)return paint(top,`<div class="head"><h2>等大家看完身份</h2><p>老板和杀手拿到了同一个暗号动作，别人都不知道。</p></div>${board(V,{me,off})}`,waitP+skip,false,k+'s');
+    if(!S.open)return paint(top,`${ball(me,'x','big')}<div class="head"><h2>你是 ${me}号</h2><p>挡住屏幕，再看身份。</p></div>`,'<button class="btn go" data-a="open">看我的身份</button>',true,k);
+    return paint(top,roleCard(V,me,c),'<button class="btn go" data-a="dealOk">记住了，盖上</button>',true,k);
+  }
+  const peek=c?`<button class="ib" data-a="peek">${S.peek?'盖上身份':'看我的身份'}</button>`:'';
+  if(S.peek&&c)return paint(top,roleCard(V,me,c),peek,true,k+'p');
+  const again=V.phase==='talk'&&V.log.at(-1)?.r===V.round;
+  const T={
+    talk:[again?'杀手再选一次':'自由讨论',again?'刚才选错了。老板可以再暗示一次，然后大家重新选。':V.round===1?'老板和杀手做同一个小动作来相认，老板再暗示目标是几号。':'老板暗示新目标是几号。',who(['杀手','选要杀的人'],['老板',naming(V)?'选下一个目标，千万别选到杀手':'没有下一回合了，随便选'],['好人','投你怀疑的老板'])],
+    vote:['投票选老板','活着的人先讨论，再投票。老板得票单独最高，好人获胜。',who(['好人','投你认为是老板的人'],['老板和杀手','也要投，但不算票'])]}[V.phase];
+  const line=x=>`<li>${ball(x.s,'x')}<span><b>${nm(V,x.s)}</b>　${esc(x.a)}。${esc(x.t)}</span></li>`,said=(V.say||[]);
+  const talk=V.phase==='talk'?said.filter(x=>x.k===V.log.length):[];
+  const says=talk.length?`<ul class="say">${talk.map(line).join('')}</ul>`:said.length?`<details class="note"><summary>机器人之前的动作和发言</summary>${[...new Set(said.map(x=>x.k))].map(k=>{const g=said.filter(x=>x.k===k);return`<h3>第 ${g[0].r} 回合</h3><ul class="say">${g.map(line).join('')}</ul>`}).join('')}</details>`:'';
+  const mine=me&&V.alive.includes(me);
+  const status=!me?'<p>你在旁观这一局</p>':!mine?'<p>你已经死亡，别再说话和做动作</p>':'';
+  paint(top,`<div class="head"><h2>${T[0]}</h2><p>${T[1]}${talk.length?'机器人的动作和发言在号码下面。':''}</p>${topText(V,V.log.at(-1))?`<p class="dim">上次得票最多：${topText(V,V.log.at(-1))}</p>`:''}</div>${timerBox(V)}${T[2]}${board(V,{ok:mine&&!sent?cands(V,me):[],me,off})}${says}`,
+    `${mine&&!sent?`<button class="btn go" data-a="pick"${S.sel?'':' disabled'}>${S.sel?`确定选 ${nm(V,S.sel)}`:'选一个号码'}</button>`:status+waitP}${peek&&skip?`<div class="two">${peek}${skip}</div>`:peek+skip}`,false,k+sent);
+}
+
+/* ───────── 首页与调度 ───────── */
+const urlCode=()=>location.pathname.match(/^\/(\d{4})$/)?.[1]||'';
+function homeScreen(){
+  last={};$('app').hidden=true;$('home').hidden=false;
+  const code=urlCode(),r=store.get('boss-room'),back=r&&Date.now()-r.at<12*36e5&&r.code!==code?r.code:'';
+  $('gate').innerHTML=`<label class="f" for="nick">你的名字<input type="text" id="nick" maxlength="8" autocomplete="off" enterkeyhint="done" placeholder="大家怎么叫你" value="${esc(nick)}"></label>
+  ${code?`<button class="btn go" data-a="join" data-v="${code}">加入 ${code} 号房间</button><button class="btn line" data-a="create">开一个新房间</button>`
+  :`<button class="btn go" data-a="create">开房间</button><div class="codeIn"><input type="text" id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="输入 4 位房间号" aria-label="房间号"><button class="btn" data-a="joinCode">加入</button></div>`}
+  ${back?`<button class="btn line" data-a="rejoin" data-v="${back}">回到 ${back} 号房间</button>`:''}`;
+}
+function render(){S.scr==='home'?homeScreen():roomScreen()}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+let onYes=null;function ask(text,yes,f){$('askT').textContent=text;$('askY').textContent=yes;onYes=f;$('ask').showModal()}
+function goHome(){S.scr='home';history.replaceState(null,'','/');render();scrollTo(0,0)}
+function named(){nick=$('nick').value.replace(/\s+/g,' ').trim();store.set('boss-nick',nick);if(nick)return true;toast('先填你的名字');$('nick').focus();return false}
+async function copy(){try{await navigator.clipboard.writeText(link());toast('链接已复制')}catch{toast('复制不了，长按上面的链接来复制')}}
+const A={
+  rules(){$('rules').showModal();$('rules').scrollTop=0},closeRules:()=>$('rules').close(),
+  askNo:()=>$('ask').close(),askYes(){$('ask').close();const f=onYes;onYes=null;f?.()},
+  async create(){
+    if(!named())return;
+    try{const r=await fetch('/api/new',{method:'POST'});if(!r.ok)throw 0;enter((await r.json()).code)}catch{toast('房间没有开成，检查网络后再试')}
+  },
+  join(v){if(named())enter(v)},rejoin(v){enter(v)},
+  joinCode(){const v=$('code').value.trim();if(!/^\d{4}$/.test(v)){toast('房间号是 4 位数字');return $('code').focus()}if(named())enter(v)},
+  leave(){
+    if(!N.st){hangUp();store.set('boss-room',null);return goHome()}
+    const play=N.st.v&&N.st.v.phase!=='end'&&N.st.seat;
+    ask(play?'这一局还没结束，退出后别人要等房主跳过你。确定退出？':'离开这个房间？','退出',()=>{tell({t:'leave'});hangUp();store.set('boss-room',null);goHome()});
+  },
+  async share(){if(!navigator.share)return copy();try{await navigator.share({title:'听老板的',text:`来玩《听老板的》，房间号 ${N.code}`,url:link()})}catch(e){if(e?.name!=='AbortError')copy()}},
+  secs(v){tell({t:'secs',v:+v})},
+  no(v){tell({t:'no',no:+v})},
+  kick(v){const p=N.st.lobby.find(x=>x.no===+v);if(p)ask(`把 ${p.name} 移出房间？`,'移出',()=>tell({t:'kick',no:p.no,name:p.name}))},
+  start(){tell({t:'start',want:S.want})},fill(){tell({t:'start',fill:true,want:S.want})},bot(){tell({t:'bot'})},nobots(){tell({t:'nobots'})},want(v){S.want=v||'';render()},lobby(){tell({t:'lobby'})},
+  open(){S.open=true;render()},dealOk(){S.sent=S.step;tell({t:'act',...step()});render()},
+  sound(){snd=!soundOn();store.set('boss-sound',snd);if(snd){unlock();ring('声音已打开。')}else window.speechSynthesis?.cancel();render()},
+  seen(){S.seen++;render()},peek(){S.peek=!S.peek;render()},
+  sel(v){
+    const c=N.st.card;if(naming(N.st.v)&&c?.role==='boss'&&c.used.includes(+v))return toast('这个号码当过目标了，换一个');
+    S.sel=S.sel===+v?0:+v;render()},
+  pick(){if(!S.sel)return;const pick=S.sel;S.sent=S.step;tell({t:'act',...step(),pick});render()},
+  skip(){const s=step();ask('没选的人这次弃权。如果其中有老板或杀手，系统替他随机选。','跳过',()=>tell({t:'skip',...s}))},
+};
+document.addEventListener('click',e=>{unlock();const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b.dataset.v)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='nick'||e.target.id==='code')){e.preventDefault();document.activeElement.blur();document.querySelector(e.target.id==='code'?'[data-a=joinCode]':'#gate .go')?.click()}});
+// 打开链接时，如果本来就在这个房间里，直接回去
+{const c=urlCode(),r=store.get('boss-room');if(c&&r?.code===c&&Date.now()-r.at<12*36e5)enter(c);else render()}
+</script>
+</body>
+</html>
