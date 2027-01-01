@@ -9,7 +9,7 @@ export const MIN = 6, MAX = 15, MISSES = 1;
 export const roundsFor = n => 2 + Math.floor((n - 4) / 3);
 // 上帝给老板和杀手的同一个暗号动作：坐着就能做，视频里也看得见
 export const SIGNALS = ['摸耳朵', '托下巴', '揉鼻子', '挠头', '抱起胳膊', '看手表', '清嗓子', '敲两下桌子', '转一下杯子',
-  '扶眼镜或揉眼角', '伸懒腰', '搓手', '捂一下嘴', '挑眉毛', '摸后脖子', '整理衣领', '耸肩', '连点两下头', '拨头发', '摸手腕', '打哈欠', '叹一口气', '掰手指'];
+  '扶眼镜或揉眼角', '伸懒腰', '搓手', '捂一下嘴', '摸后脖子', '整理衣领', '耸肩', '连点两下头', '拨头发', '摸手腕', '打哈欠', '叹一口气', '掰手指'];
 
 export const rnd = n => { const a = new Uint32Array(1), m = Math.floor(2 ** 32 / n) * n; do crypto.getRandomValues(a); while (a[0] >= m); return a[0] % n; };
 export const pickOne = a => a[rnd(a.length)];
