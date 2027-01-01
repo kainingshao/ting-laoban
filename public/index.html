@@ -58,7 +58,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   <div id="hero"></div>
   <div class="intro">
     <h1>听老板的</h1>
-    <p>老板和杀手藏在好人里，先偷偷对上暗号，再一起除掉目标。杀手整局只能选错一次，好人要把老板揪出来。</p>
+    <p>老板和杀手藏在好人里，先偷偷对上暗号，再一起除掉目标。杀手一动手就会暴露，好人要把藏着的老板揪出来。</p>
     <div id="gate"></div>
     <div class="row"><button class="ib" data-a="rules">看规则</button></div>
   </div>
@@ -88,7 +88,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .seats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 2px}.seats .p{width:100%}.seats .p .o,.seats .p .o svg{width:54px;height:54px}.free .o{opacity:.38}.free .o::before{display:none}.free .nm{color:#d5e6ee}
 .p .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p em{font-style:normal;font-size:13px;line-height:1;padding:3px 6px;border-radius:5px;background:var(--deep);color:var(--ivory)}
-.p em.c{background:var(--ivory);color:var(--ink)}.p em.me{background:var(--yellow);color:var(--ink)}
+.p em.k{background:var(--red);color:#fff}.p em.c{background:var(--ivory);color:var(--ink)}.p em.me{background:var(--yellow);color:var(--ink)}
 .p:disabled{cursor:default}.p.off .o{opacity:.5}
 .p.dead .o{background:var(--pit);border-radius:50%;opacity:1}.p.dead .o::before{display:none}.p.dead .o svg{transform:scale(.68);filter:grayscale(.75) brightness(.7)}
 .p.sel .o{outline:4px solid var(--yellow);outline-offset:4px}
@@ -103,6 +103,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .say{list-style:none;padding:0;margin:0;display:grid;gap:10px}.say li{display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.45}.say svg{width:36px;height:36px;flex:none}
 .trial{display:grid;gap:10px}.trial .seg button{background:var(--cloth)}.trial .seg button[aria-pressed=true]{background:var(--ivory)}.trial .ib{background:var(--cloth)}.ib:disabled{opacity:.45}summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:700}details h3{margin:10px 0 6px}
 .top{width:min(100%,380px);display:grid;gap:8px;justify-items:center;text-align:center}.top div{display:flex;gap:8px}.top svg{width:46px;height:46px}.top b{font-size:18px}
+.after h2{word-break:keep-all;overflow-wrap:anywhere}
 .tm{display:flex;align-items:center;justify-content:center;gap:12px}
 .tm output{font:800 44px/1 var(--num);font-variant-numeric:tabular-nums;min-width:3.1ch;text-align:center}
 .tm output.late{color:#ffd2cc}
@@ -152,7 +153,7 @@ dialog .row{margin-top:18px;justify-content:flex-end}dialog .btn.alt{background:
 
 <dialog id="rules" aria-labelledby="rh">
   <h2 id="rh">规则</h2>
-  <p>6 到 15 人，号码在等人时自己选，1 到 15 号都可以。一名老板、一名杀手，其他都是好人。所有身份保密，由系统当上帝。</p>
+  <p>6 到 15 人，号码在等人时自己选，1 到 15 号都可以。一名老板、一名杀手，其他都是好人。开局时所有身份保密，由系统当上帝。</p>
   <h3>对暗号</h3>
   <p>上帝给老板和杀手同一个动作。两人在讨论时做出来，看到有人做一样的动作，就知道他是同伙。好人不知道动作是什么，可以观察谁和谁动作一样，也可以乱做来捣乱。</p>
   <h3>每个回合</h3>
@@ -161,15 +162,15 @@ dialog .row{margin-top:18px;justify-content:flex-end}dialog .btn.alt{background:
     <li>老板知道一个目标号码。第一个由上帝给，一定不是杀手；之后的由老板自己选。</li>
     <li>活着的人自由讨论，想说就说，不用按顺序，也可以不说。老板趁机暗示杀手目标是几号。</li>
     <li>聊够了，所有活着的人同时选一个号码：
-      <ul><li>杀手选要杀的人。</li><li>老板选下一回合的目标，不能选自己，也不能重复。误选了杀手，好人立刻获胜。</li><li>好人投自己怀疑的老板。</li></ul></li>
-    <li>杀手选的结果：
+      <ul><li>杀手选要杀的人。</li><li>老板选下一回合的目标，不能选自己，也不能重复。如果第一次就误选了杀手，好人立刻获胜。</li><li>好人投自己怀疑的老板。</li></ul></li>
+    <li>公布“几号杀了几号”。杀手第一次动手后身份公开，之后别人不能再选他：
       <ul><li>选到老板，好人立刻获胜。</li><li>选到目标，那个人死亡，进入下一回合。</li><li>都不是，没人死，这回合大家重新选一次，老板的下一个目标也重选。</li><li>整局只能选错一次。第二次选错，好人获胜。</li></ul></li>
   </ol>
   <p>讨论时间到了会响铃并语音提醒。默认只有房主的手机出声，其他人可以点倒计时旁边的“声音”打开。</p>
   <h3>最后投票</h3>
-  <p>所有回合结束后，活着的人投票，只算好人的票。老板和杀手也要投，但不算票。老板得票单独最高，好人获胜；投中杀手、投错好人或平票，都算老板和杀手赢。</p>
+  <p>所有回合结束后，活着的人投票，只算好人的票。老板也要投，但不算票；杀手身份已经公开，不用投。老板得票单独最高，好人获胜；投错人或平票，都算老板和杀手赢。</p>
   <h3>好人每回合的投票</h3>
-  <p>大家同时点手机，就看不出谁是杀手、谁是老板。好人在回合中的票不影响当回合的结果。每次选完后会公布得票最多的人和票数，只算好人的票，但不说他是不是老板。只有最后投票才决定胜负，谁猜对了在结束后公开。</p>
+  <p>大家同时点手机，就看不出谁是老板，第一次动手前也看不出谁是杀手。好人在回合中的票不影响当回合的结果。每次选完后会公布得票最多的人和票数，只算好人的票，但不说他是不是老板。只有最后投票才决定胜负，谁猜对了在结束后公开。</p>
   <div class="row"><button class="btn go" data-a="closeRules">知道了</button></div>
 </dialog>
 <dialog id="ask"><p id="askT" style="font-size:18px"></p><div class="row"><button class="btn alt" data-a="askNo">取消</button><button class="btn kill" data-a="askYes" id="askY">确定</button></div></dialog>
@@ -244,29 +245,29 @@ function board(V,{ok=[],me=0,off=[]}={}){
   const good=V.log.filter(l=>l.out==='miss').map(l=>l.pick);
   return`<div class="balls${V.seats.length<7?' few':''}">${V.seats.map(s=>{
     const dead=!V.alive.includes(s),on=ok.includes(s);
-    const tag=dead?'<em>死亡</em>':s===me?'<em class="me">你</em>':off.includes(s)?'<em>掉线</em>':good.includes(s)?'<em class="c">好人</em>':'';
-    return`<button class="p${dead?' dead':''}${S.sel===s&&on?' sel':''}${ok.length&&!on&&!dead?' off':''}" data-a="sel" data-v="${s}"${on?` aria-pressed="${S.sel===s}"`:' disabled'} aria-label="${nm(V,s)}${dead?'，已死亡':good.includes(s)?'，好人':''}"><span class="o">${ball(s,dead?'dead':'x')}</span><span class="nm">${esc(V.names[s])}</span>${tag}</button>`}).join('')}</div>`;
+    const tag=dead?'<em>死亡</em>':s===me?'<em class="me">你</em>':s===V.killer?'<em class="k">杀手</em>':off.includes(s)?'<em>掉线</em>':good.includes(s)?'<em class="c">好人</em>':'';
+    return`<button class="p${dead?' dead':''}${S.sel===s&&on?' sel':''}${ok.length&&!on&&!dead&&s!==V.killer?' off':''}" data-a="sel" data-v="${s}"${on?` aria-pressed="${S.sel===s}"`:' disabled'} aria-label="${nm(V,s)}${dead?'，已死亡':s===V.killer?'，杀手':good.includes(s)?'，好人':''}"><span class="o">${ball(s,dead?'dead':s===V.killer?'killer':'x')}</span><span class="nm">${esc(V.names[s])}</span>${tag}</button>`}).join('')}</div>`;
 }
 const ROLE={
   good:['好人','有两个人在偷偷对暗号。留意大家的小动作和说的话，找出老板，也可以乱做动作、乱报号码来捣乱。'],
   boss:['老板','做暗号动作，找出也在做的人，他就是杀手。再暗示他杀你的目标，别让好人听出来，也别让他误杀你。'],
-  killer:['杀手','做暗号动作，找出也在做的人，他就是老板。再听他暗示该杀几号。整局只能选错一次，千万别杀到老板。']};
+  killer:['杀手','做暗号动作，找出也在做的人，他就是老板。再听他暗示该杀几号。你第一次动手后，身份就会公开。整局只能选错一次，千万别杀到老板。']};
 function roleCard(V,s,c){
   return`<div class="card">${ball(s,c.role,'big')}<h2>${ROLE[c.role][0]}</h2><p>${ROLE[c.role][1]}</p>
   ${c.sign?`<dl class="sig"><dt>${c.role==='boss'?'你和杀手':'你和老板'}的暗号动作</dt><dd>${esc(c.sign)}</dd></dl>`:''}
   ${c.target&&(V.phase==='talk'||V.phase==='deal')?`<div class="tgt">${ball(c.target,'x')}<span>第 ${V.round} 回合的目标：${nm(V,c.target)}</span></div>`:''}</div>`;
 }
 const timerBox=V=>`<div class="tm"><output id="tm" aria-label="剩余时间"></output>${V.secs?`<button class="ib" data-a="sound" aria-pressed="${soundOn()}">声音：${soundOn()?'开':'关'}</button>`:''}</div>`;
-// 所有手机显示同样的说明，旁边的人瞄一眼也看不出身份
+// 第一次动手前，所有手机显示同样的说明，旁边的人瞄一眼也看不出身份
 const who=(...a)=>`<dl class="who"><div>聊够了，每人选一个号码：</div>${a.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 const topText=(V,l)=>l?.top?.s.length?`${l.top.s.map(s=>nm(V,s)).join('、')}，${l.top.s.length>1?'各 ':''}${l.top.n} 票`:'';
 function shotScene(V,l,end){
-  const h={hit:[`${nm(V,l.pick)} 死亡`,'他是老板的目标。'],
-    miss:[`${nm(V,l.pick)} 没有死`,misses(V)>1?'杀手第二次选错，好人获胜。':end?'杀手选了他，但他不是目标，所以他是好人。':'杀手选了他，但他不是目标，所以他是好人。杀手可以再选一次，再选错好人就赢。'],
-    boss:[`${nm(V,l.pick)} 就是老板`,'杀手杀到了老板，好人获胜。']}[l.out];
+  const k=nm(V,V.killer),h={hit:[`${k} 杀了 ${nm(V,l.pick)}`,`${l.pick}号 是老板的目标，死亡。`],
+    miss:[`${k} 没杀成 ${nm(V,l.pick)}`,V.log.indexOf(l)&&misses(V)>1?'杀手第二次选错，好人获胜。':`${l.pick}号 不是目标，没有死，所以他是好人。${end?'':'杀手可以再选一次，再选错好人就赢。'}`],
+    boss:[`${k} 杀到了老板`,`${nm(V,l.pick)} 就是老板，好人获胜。`]}[l.out];
   return`<div class="shot"><svg viewBox="0 0 400 180" aria-hidden="true"><path d="M0 0H400V14H0ZM0 166H400V180H0Z" fill="#0a4e72"/><circle cx="352" cy="90" r="42" fill="#06202e"/><circle cx="352" cy="90" r="42" fill="none" stroke="#c9a15a" stroke-width="5"/>
-  <g class="sc">${ballG('?','killer')}</g><g class="so ${l.out}">${ballG(l.pick,l.out==='boss'?'boss':l.out==='hit'?'dead':'x',[-3,0],'hat')}</g></svg></div>
-  <div class="head after"><h2>${h[0]}</h2><p>${h[1]}</p></div>${topText(V,l)?`<div class="note after top"><p>好人这次投得最多的是</p><div>${l.top.s.slice(0,5).map(s=>ball(s,'x')).join('')}</div><b>${topText(V,l)}</b></div>`:''}`;
+  <g class="sc">${ballG(V.killer,'killer')}</g><g class="so ${l.out}">${ballG(l.pick,l.out==='boss'?'boss':l.out==='hit'?'dead':'x',[-3,0],'hat')}</g></svg></div>
+  <div class="head after"><h2>${h[0]}</h2><p>${h[1]}</p>${V.log.indexOf(l)?'':`<p><b>杀手是 ${k}，从现在起身份公开。</b></p>`}</div>${topText(V,l)?`<div class="note after top"><p>好人这次投得最多的是</p><div>${l.top.s.slice(0,5).map(s=>ball(s,'x')).join('')}</div><b>${topText(V,l)}</b></div>`:''}`;
 }
 function endScreen(V){
   const right=(m,x)=>{const a=Object.keys(m||{}).filter(k=>m[k]===x).map(k=>k+'号');return a.length?a.join('、'):'没有人'};
@@ -401,15 +402,15 @@ function roomScreen(){
   if(S.peek&&c)return paint(top,roleCard(V,me,c),peek,true,k+'p');
   const again=V.phase==='talk'&&V.log.at(-1)?.r===V.round;
   const T={
-    talk:[again?'杀手再选一次':'自由讨论',again?'刚才选错了。老板可以再暗示一次，然后大家重新选。':V.round===1?'老板和杀手做同一个小动作来相认，老板再暗示目标是几号。':'老板暗示新目标是几号。',who(['杀手','选要杀的人'],['老板',naming(V)?'选下一个目标，千万别选到杀手':'没有下一回合了，随便选'],['好人','投你怀疑的老板'])],
-    vote:['投票选老板','活着的人先讨论，再投票。老板得票单独最高，好人获胜。',who(['好人','投你认为是老板的人'],['老板和杀手','也要投，但不算票'])]}[V.phase];
-  const line=x=>`<li>${ball(x.s,'x')}<span><b>${nm(V,x.s)}</b>　${esc(x.a)}。${esc(x.t)}</span></li>`,said=(V.say||[]);
+    talk:[again?'杀手再选一次':'自由讨论',again?`杀手 ${nm(V,V.killer)} 刚才选错了。老板可以再暗示一次，然后大家重新选。`:V.killer?`杀手是 ${nm(V,V.killer)}。老板还藏着，正在暗示新目标是几号。`:'老板和杀手做同一个小动作来相认，老板再暗示目标是几号。杀手一动手，身份就公开。',who(['杀手','选要杀的人'],['老板',naming(V)?(V.killer?'选下一个目标':'选下一个目标，千万别选到杀手'):'没有下一回合了，随便选'],['好人','投你怀疑的老板'])],
+    vote:['投票选老板','活着的人先讨论，再投票。老板得票单独最高，好人获胜。',who(['好人','投你认为是老板的人'],['老板','也要投，但不算票'],['杀手','身份已公开，不用投'])]}[V.phase];
+  const line=x=>`<li>${ball(x.s,x.s===V.killer?'killer':'x')}<span><b>${nm(V,x.s)}</b>　${esc(x.a)}。${esc(x.t)}</span></li>`,said=(V.say||[]);
   const talk=V.phase==='talk'?said.filter(x=>x.k===V.log.length):[];
   const says=talk.length?`<ul class="say">${talk.map(line).join('')}</ul>`:said.length?`<details class="note"><summary>机器人之前的动作和发言</summary>${[...new Set(said.map(x=>x.k))].map(k=>{const g=said.filter(x=>x.k===k);return`<h3>第 ${g[0].r} 回合</h3><ul class="say">${g.map(line).join('')}</ul>`}).join('')}</details>`:'';
-  const mine=me&&V.alive.includes(me);
-  const status=!me?'<p>你在旁观这一局</p>':!mine?'<p>你已经死亡，别再说话和做动作</p>':'';
+  const mine=need.includes(me),openKill=V.phase==='talk'&&me===V.killer;
+  const status=!me?'<p>你在旁观这一局</p>':!V.alive.includes(me)?'<p>你已经死亡，别再说话和做动作</p>':!mine?'<p>你是杀手，最后投票不用投</p>':'';
   paint(top,`<div class="head"><h2>${T[0]}</h2><p>${T[1]}${talk.length?'机器人的动作和发言在号码下面。':''}</p>${topText(V,V.log.at(-1))?`<p class="dim">上次得票最多：${topText(V,V.log.at(-1))}</p>`:''}</div>${timerBox(V)}${T[2]}${board(V,{ok:mine&&!sent?cands(V,me):[],me,off})}${says}`,
-    `${mine&&!sent?`<button class="btn go" data-a="pick"${S.sel?'':' disabled'}>${S.sel?`确定选 ${nm(V,S.sel)}`:'选一个号码'}</button>`:status+waitP}${peek&&skip?`<div class="two">${peek}${skip}</div>`:peek+skip}`,false,k+sent);
+    `${mine&&!sent?`<button class="btn ${openKill?'kill':'go'}" data-a="pick"${S.sel?'':' disabled'}>${S.sel?`${openKill?'杀':'确定选'} ${nm(V,S.sel)}`:openKill?'选要杀的人':'选一个号码'}</button>`:status+waitP}${peek&&skip?`<div class="two">${peek}${skip}</div>`:peek+skip}`,false,k+sent);
 }
 
 /* ───────── 首页与调度 ───────── */
